@@ -21,10 +21,13 @@ library(tidyverse)
 ```
 ```{r}
 
-vcfFilePath <- "../maf/filtered_maf.vcf.gz"
+# file path for vcf file
+vcfFile <- "../data/filtered_maf.vcf.gz"
 
-# retrieve genetic data for individuals and store in genId object
-genIdObj <- vcfR2genind(vcfR::read.vcfR(vcfFilePath))
+# read vcf file
+pfalVcf <- read.vcfR(vcfFile)
+
+pfalGenLi <- vcfR2genlight(pfalVcf)
 
 # set population information
 loc <- c(
@@ -36,16 +39,38 @@ loc <- c(
   'NGO', 'NGO', 'NGOw', 'NGO', 'NGO', 'NGOw', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE',
   'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE',
   'IJEDE', 'IJEDE', 'IJEDE')
-pop(genIdObj) <- as.factor(loc)
+pop(pfalGenLi) <- as.factor(loc)
 
 # set ploidy to 1
-ploidy(genIdObj) <- 1
+ploidy(pfalGenLi) <- 1
 
 # perform PCA
-pcaOutput <- dudi.pca(tab(genIdObj, NA.method = "mean"), scannf = FALSE, nf = 3)
+pcaO <- glPca(pfalGenLi, nf = 50, center = TRUE, scale = TRUE)
 
-# plot PCA
-s.class(pcaOutput$li, pop(genIdObj))
+# Create a data frame for the eigenvalues
+eig_df <- data.frame(PC = seq_along(pcaO$eig), Variance = pcaO$eig)
+
+# Scree plot to assess the proportion of variance explained by each principal component
+pcaSp <- ggplot(eig_df, aes(x = PC, y = Variance)) +
+  geom_bar(stat = "identity") +
+  theme_minimal() +
+  labs(title = "Scree Plot", x = "Principal Components", y = "Eigenvalues") +
+  scale_y_continuous(limits = c(0, max(eig_df$Variance, na.rm = TRUE)))
+
+# Scatter plot for the first two principal components
+# scatter(pcaO, posi = "bottomright", cex = 0.7, label = TRUE, scree.da = TRUE, posi.pca = "bottomright") +
+# text(pcaO$scores[, 1], pcaO$scores[, 2], labels = rownames(pcaO$scores), cex = 0.6, pos = 3)
+
+# Create a data frame for the PCA scores
+pca_df <- as.data.frame(pcaO$scores)
+pca_df$individual <- rownames(pcaO$scores)  # Assuming individual names are row names
+
+# Plot using ggplot2 with labels
+pcaScatterPlot <- ggplot(pca_df, aes(x = PC1, y = PC2, label = individual)) +
+  geom_point(size = 2) +  # Plot points
+  geom_text(aes(label = individual), vjust = 1.5, size = 3, check_overlap = TRUE) +  # Add labels
+  theme_minimal() +
+  labs(title = "PCA of Plasmodium falciparum", x = "PC1", y = "PC2")
 
 ```
 ```{r}
@@ -73,7 +98,7 @@ a <- ggplot(pve, aes(PC, pve)) +
   theme_light()
 
 # plot PCA
-pcaPlot <- ggplot(pca, aes(PC1, PC2, col = spp, shape = loc)) +
+pcaPlot <- ggplot(pcaO, aes(PC1, PC2, col = spp, shape = loc)) +
   geom_point(size = 3) +
   theme_light() +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
