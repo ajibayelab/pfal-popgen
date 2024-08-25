@@ -1,0 +1,81 @@
+## This markdown contains manipulations on the vcf file to understand the statistics of the random variants sampled
+## and identify the best filter operations
+
+```{r}
+
+## load pacages
+packages <- c("tidyverse", "readr", "ggplot2")
+pacman::p_load(packages)
+library("tidyverse")
+library("readr")
+library("ggplot2")
+
+```
+
+```{r}
+
+## read the variant quality file
+varQual <- read_delim(
+  "subsample_stats/merged_rand_site_qual.lqual",
+  delim = "\t", col_names = c("chr", "pos", "qual"), skip = 1
+)
+
+
+```
+```{r}
+## quality plot
+qualityPlot <- ggplot(varQual, aes(qual)) +
+  geom_density(fill = "dodgerblue1",
+               colour = "black", alpha = 0.3)
+a <- qualityPlot + theme_light() + xlim(0, 200)
+
+```
+```{r}
+## variant mean depth plot
+varDepth <- read_delim("subsample_stats/merged_rand_site_depth.ldepth.mean", delim = "\t",
+                       col_names = c("chr", "pos", "mean_depth", "var_depth"), skip = 1)
+varDeptPlot <- ggplot(varDepth, aes(mean_depth)) +
+  geom_density(fill = "dodgerblue1", colour = "black", alpha = 0.3) +
+  theme_light() +
+  xlim(0, 500)
+```
+```{r}
+## variant missingness
+varMiss <- read_delim("../analysis/missigness/seventh_filter/site.lmiss", delim = "\t",
+                      col_names = c("chr", "pos", "nchr", "nfiltered", "nmiss", "fmiss"), skip = 1)
+varMissPlot <- ggplot(varMiss, aes(fmiss)) +
+  geom_density(fill = "dodgerblue1", color = "black", alpha = 0.3) +
+  theme_light()
+```
+
+```{r}
+## individual missignness
+indMiss <- read_delim("../analysis/missigness/seventh_filter/individual.imiss", delim = "\t", col_names = c("ind", "ndata", "nfiltered", "nmiss", "fmiss"), skip = 1)
+indMissPlot <- ggplot(indMiss, aes(fmiss)) +
+  geom_histogram(fill = "dodgerblue1", colour = "black", alpha = 0.3) +
+  theme_light()
+```
+```{r}
+## minor allele frequency
+varFreq <- read_delim("../analysis/maf/sixth_filter_maf.frq", delim = "\t",
+                      col_names = c("chr", "pos", "nalleles", "nchr", "a1", "a2"), skip = 1)
+
+## If you use freq to generate allele frequency statisitics, this block strips away the allele
+## Identification and retains the frequency only
+varFreq$a1d <- varFreq |>
+  select(a1) |>
+  apply(1, function(z) as.double(strsplit(z, ":")[[1]][2]))
+
+varFreq$a2d <- varFreq |>
+  select(a2) |>
+  apply(1, function(z) as.double(strsplit(z, ":")[[1]][[2]]))
+
+varFreq$maf <- varFreq |>
+  select(a1d, a2d) |>
+  apply(1, function(z) min(z))
+
+varFreqPlot <- ggplot(varFreq, aes(maf)) +
+  geom_density(fill = "dodgerblue1", colour = "black", alpha = 0.3) +
+  theme_light() +
+  xlim(0.1, 0.5)
+```

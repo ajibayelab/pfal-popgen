@@ -1,0 +1,198 @@
+---
+title: "Population Genetics Analysis"
+author: "Josiah"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Introduction
+
+This document performs a series of population genetic analyses using various R packages. Ensure that the necessary packages are installed and loaded before executing this analysis.
+
+```{r libraries, message=FALSE}
+# Load necessary libraries
+library(adegenet)
+library(vcfR)
+library(pegas)
+library(vegan)
+library(Rtsne)
+library(umap)
+library(hierfstat)
+library(LEA)
+```
+
+## Data Preparation
+
+```{r data-preparation}
+# Load your VCF file
+vcf <- read.vcfR("path/to/your/file.vcf")
+
+# Convert VCF to genlight object
+gl <- vcfR2genlight(vcf)
+
+# Convert VCF to genind object for some analyses
+genind_obj <- vcfR2genind(vcf)
+
+# Define population groups (adjust as per your data)
+populations <- factor(c(rep("pop1", 50), rep("pop2", 50)))  # Example setup
+```
+
+## Population Structure Analysis
+
+### Principal Component Analysis (PCA)
+
+```{r pca}
+# Perform PCA
+pca_result <- glPca(gl, nf = 3)
+
+# Plot PCA
+scatter(pca_result, posi = "bottomright", scree.da = TRUE, main = "PCA of Genetic Data")
+```
+
+### Discriminant Analysis of Principal Components (DAPC)
+
+```{r dapc}
+# Perform DAPC
+dapc_result <- dapc(gl, n.pca = 10, n.da = 5)
+
+# Plot DAPC
+scatter(dapc_result, posi = "bottomright", scree.da = TRUE, main = "DAPC of Genetic Data")
+```
+
+### Analysis of Molecular Variance (AMOVA)
+
+```{r amova}
+# Perform AMOVA
+amova_result <- amova(genind_obj ~ populations)
+
+# Print AMOVA results
+print(amova_result)
+```
+
+### Multidimensional Scaling (MDS)
+
+```{r mds}
+# Compute distance matrix
+dist_matrix <- dist(genind_obj@tab)
+
+# Perform MDS
+mds_result <- cmdscale(dist_matrix)
+
+# Plot MDS
+plot(mds_result, main = "MDS Plot", xlab = "Dimension 1", ylab = "Dimension 2", col = populations, pch = 19)
+```
+
+### t-SNE (t-Distributed Stochastic Neighbor Embedding)
+
+```{r tsne}
+# Perform t-SNE
+tsne_result <- Rtsne(as.matrix(genind_obj@tab), dims = 2, perplexity = 30)
+
+# Plot t-SNE
+plot(tsne_result$Y, col = populations, main = "t-SNE Plot", xlab = "t-SNE 1", ylab = "t-SNE 2", pch = 19)
+```
+
+### UMAP (Uniform Manifold Approximation and Projection)
+
+```{r umap}
+# Perform UMAP
+umap_result <- umap(as.matrix(genind_obj@tab))
+
+# Plot UMAP
+plot(umap_result$layout, col = populations, main = "UMAP Plot", xlab = "UMAP 1", ylab = "UMAP 2", pch = 19)
+```
+
+### Principal Coordinates Analysis (PCoA)
+
+```{r pcoa}
+# Perform PCoA
+pcoa_result <- capscale(dist_matrix ~ 1)
+
+# Plot PCoA
+plot(pcoa_result, main = "PCoA Plot", display = "sites", type = "n")
+points(pcoa_result, display = "sites", col = populations, pch = 19)
+```
+
+### Latent Factor Mixed Models (LEA)
+
+```{r lea, eval=FALSE}
+# Convert VCF to geno format for LEA
+write.geno("path/to/your/file.vcf", "path/to/your/file.geno")
+
+# Perform LEA analysis using SNMF
+project <- snmf("path/to/your/file.geno", K = 1:5, ploidy = 2, entropy = TRUE, repetitions = 5, project = "new")
+
+# Plot entropy to choose the best K
+plot(project, main = "Entropy of SNMF Analysis")
+```
+
+## Population Genetic Indices
+
+### Allele Frequency
+
+```{r allele_frequency}
+# Calculate allele frequencies
+allele_freqs <- colMeans(genind_obj@tab, na.rm = TRUE)
+
+# Print allele frequencies
+print(allele_freqs)
+```
+
+### Heterozygosity
+
+```{r heterozygosity}
+# Calculate expected and observed heterozygosity
+He <- summary(genind_obj)$Hexp
+Ho <- summary(genind_obj)$Hobs
+
+# Print heterozygosity
+print(data.frame(Expected = He, Observed = Ho))
+```
+
+### F-statistics (Fst)
+
+```{r fst}
+# Calculate Fst
+fst_results <- pairwise.fst(genind_obj, populations)
+
+# Print Fst results
+print(fst_results)
+```
+
+### Linkage Disequilibrium (LD)
+
+```{r ld}
+# LD calculations typically require phased data; placeholder for LD calculations
+# Use PLINK or other software for detailed LD analysis
+```
+
+### Tajima's D
+
+```{r tajimas_d}
+# Load PopGenome package for Tajima's D
+library(PopGenome)
+
+# Read VCF and calculate Tajima's D
+genome_data <- readVCF("path/to/your/file.vcf", numcols = 1000, tid = "chr1", frompos = 1, topos = 1000000)
+tajima_result <- neutrality.stats(genome_data, detail = TRUE)
+tajima_D <- tajima_result@Tajima.D
+
+# Print Tajima's D
+print(tajima_D)
+```
+
+### Nucleotide Diversity (π)
+
+```{r nucleotide_diversity}
+# Calculate nucleotide diversity
+pi <- genome_data@nuc.diversity.within
+
+# Print nucleotide diversity
+print(pi)
+```
+
+

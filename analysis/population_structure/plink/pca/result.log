@@ -1,0 +1,37 @@
+PLINK v1.90b6.21 64-bit (19 Oct 2020)
+Options in effect:
+  --allow-extra-chr
+  --double-id
+  --make-bed
+  --out ../population_structure/plink/result
+  --pca
+  --set-missing-var-ids @:#
+  --vcf ../maf/filtered_maf.vcf.gz
+
+Hostname: Josiahs-MacBook-Pro.local
+Working directory: /Users/konig/Code/bioinfo/Pfal_Nig_genomes/analysis/population_structure
+Start time: Mon Aug 19 12:18:20 2024
+
+Random number seed: 1724066300
+16384 MB RAM detected; reserving 8192 MB for main workspace.
+--vcf: ../population_structure/plink/result-temporary.bed +
+../population_structure/plink/result-temporary.bim +
+../population_structure/plink/result-temporary.fam written.
+2901 variants loaded from .bim file.
+2901 missing IDs set.
+109 people (0 males, 0 females, 109 ambiguous) loaded from .fam.
+Ambiguous sex IDs written to ../population_structure/plink/result.nosex .
+Using up to 8 threads (change this with --threads).
+Before main variant filters, 109 founders and 0 nonfounders present.
+Calculating allele frequencies... done.
+Total genotyping rate is 0.952035.
+2901 variants and 109 people pass filters and QC.
+Note: No phenotypes present.
+Relationship matrix calculation complete.
+--pca: Results saved to ../population_structure/plink/result.eigenval and
+../population_structure/plink/result.eigenvec .
+--make-bed to ../population_structure/plink/result.bed +
+../population_structure/plink/result.bim +
+../population_structure/plink/result.fam ... done.
+
+End time: Mon Aug 19 12:18:20 2024

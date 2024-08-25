@@ -1,0 +1,4 @@
+**/*.vcf*
+**/*lmiss
+**/*imiss
+**/*log

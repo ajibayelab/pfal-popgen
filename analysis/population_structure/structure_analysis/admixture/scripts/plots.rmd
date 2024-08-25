@@ -1,0 +1,98 @@
+---
+title: "Admixture analysis"
+output: html_notebook
+author: "Isong Josiah"
+---
+
+```{r}
+# define and load packages
+pkgs <- c("ggplot2", "reshape2")
+install.packages(pkgs)
+
+# load libraries
+library(ggplot2)
+library(reshape2)
+
+```
+
+```{r}
+# Visualize ancestery propoertions with bar plots
+QFile <- "../data/pfal.8.Q"
+QTable <- read.table(QFile)
+
+# get individul information
+pedFile <- "../data/pfal.ped"
+pedTable <- read.table(pedFile)
+indv <- pedTable$V1
+
+# add individual information to ancestery table
+QTable$Individual <- indv
+
+# convert QTable from wide to long format
+QTableM <- melt(QTable, id.vars = "Individual")
+
+# Create a stacked bar plot
+Qplot1 <- ggplot2::ggplot(QTableM, ggplot2::aes(x = Individual, y = value, fill = variable)) +
+  ggplot2::geom_bar(stat = "identity", width = 1) +
+  ggplot2::labs(x = "Individuals", y = "Ancestry Proportion") +
+  ggplot2::scale_fill_manual(values = rainbow(length(unique(QTableM$variable)))) +
+  ggplot2::theme(axis.text.x = ggplot2::element_blank(), axis.ticks.x = ggplot2::element_blank())
+
+
+# Create a stacked bar plot
+Qplot <- ggplot2::ggplot(QTableM, ggplot2::aes(x = Individual, y = value, fill = variable)) +
+  ggplot2::geom_bar(stat = "identity", width = 1) +
+  ggplot2::labs(x = "Individuals", y = "Ancestry Proportion") +
+  ggplot2::scale_fill_manual(values = rainbow(length(unique(QTableM$variable))))
+ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 80, hjust = 1)) # todo: rotate individuals text on x axis
+```
+```{r}
+# Mapping Ancestry porportions
+QTable$Latitude <- c(
+  '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604',
+  '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604',
+  '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604',
+  '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604', '7.1604',
+  '7.1604', '7.1604', '7.7719', '7.7719', '7.7719', '7.7719', '7.7719', '7.7719', '7.7719', '7.7719',
+  '7.7719', '7.7719', '7.7719', '7.7719', '7.7719', '7.7719', '7.7719', '7.3775', '7.3775', '7.3775',
+  '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775',
+  '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775',
+  '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '7.3775', '6.6018', '6.6018', '6.6018',
+  '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018',
+  '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018', '6.6018'
+)
+QTable$Longitude <- c(
+  '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480',
+  '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480',
+  '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480',
+  '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480', '3.3480',
+  '3.3480', '3.3480', '4.5560', '4.5560', '4.5560', '4.5560', '4.5560', '4.5560', '4.5560', '4.5560',
+  '4.5560', '4.5560', '4.5560', '4.5560', '4.5560', '4.5560', '4.5560', '3.9470', '3.9470', '3.9470',
+  '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470',
+  '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470',
+  '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.9470', '3.3515', '3.3515', '3.3515',
+  '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515',
+  '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515', '3.3515'
+)
+
+QTable$DominantAncestry <- apply(QTable[1:8], 1, which.max)
+
+# Plot the map
+QMap <- ggplot(QTable, aes(x = Longitude, y = Latitude, color = factor(DominantAncestry))) +
+  geom_point(size = 8) +
+  scale_color_manual(values = rainbow(8)) +  # Adjust the number of colors to match K
+  labs(x = "Longitude", y = "Latitude", color = "Dominant Ancestry") +
+  theme_minimal()
+```
+```{r}
+# Analyzing Allele Frequencies
+PFile <- "../data/pfal.8.P"
+PTable <- read.table(PFile)
+
+# Example analysis: Calculate mean allele frequency per population
+mean_allele_freqs <- colMeans(PTable)
+
+# Plot allele frequencies
+PBar <- barplot(mean_allele_freqs, main = "Mean Allele Frequencies per Population",
+        xlab = "Population", ylab = "Mean Allele Frequency")
+```

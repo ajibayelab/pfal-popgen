@@ -1,0 +1,85 @@
+---
+title: "Population Genetics Analysis"
+output: html_notebook
+author: "Isong Josiah"
+---
+
+```{r}
+# Install required packages
+pkgs <- c(
+  "adegenet", # pacakge for reducing dimensionality of genetic data, highlighting population structure.
+  "vcfR"
+)
+install.packages(pkgs)
+```
+```{r}
+# Load libraries
+library(ade4)
+library(adegenet)
+library(vcfR)
+library(tidyverse)
+```
+```{r}
+
+vcfFilePath <- "../maf/filtered_maf.vcf.gz"
+
+# retrieve genetic data for individuals and store in genId object
+genIdObj <- vcfR2genind(vcfR::read.vcfR(vcfFilePath))
+
+# set population information
+loc <- c(
+  'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG',
+  'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG',
+  'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOG', 'NGOS', 'NGOS', 'NGOS',
+  'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGOS', 'NGO', 'NGO',
+  'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO',
+  'NGO', 'NGO', 'NGOw', 'NGO', 'NGO', 'NGOw', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'NGO', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE',
+  'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE', 'IJEDE',
+  'IJEDE', 'IJEDE', 'IJEDE')
+pop(genIdObj) <- as.factor(loc)
+
+# set ploidy to 1
+ploidy(genIdObj) <- 1
+
+# perform PCA
+pcaOutput <- dudi.pca(tab(genIdObj, NA.method = "mean"), scannf = FALSE, nf = 3)
+
+# plot PCA
+s.class(pcaOutput$li, pop(genIdObj))
+
+```
+```{r}
+# plot plink PCA
+pca <- read_table2("plink/result.eigenvec", col_names = FALSE)
+eigenval <- scan("plink/result.eigenval")
+
+# clean up PCA
+pca <- pca[, -1]
+names(pca)[1] <- "ind"
+names(pca)[2:ncol(pca)] <- paste0("PC", 1:(ncol(pca) - 1))
+
+spp <- pca$ind
+spp_loc <- paste0(spp, "_", loc)
+
+pca <- as.tibble(data.frame(pca, spp, loc, spp_loc))
+
+# first convert to percentage variance explained
+pve <- data.frame(PC = 1:20, pve = eigenval / sum(eigenval) * 100)
+
+#plot percentage of variance
+a <- ggplot(pve, aes(PC, pve)) +
+  geom_bar(stat = "identity") +
+  ylab("Percentage variance explained") +
+  theme_light()
+
+# plot PCA
+pcaPlot <- ggplot(pca, aes(PC1, PC2, col = spp, shape = loc)) +
+  geom_point(size = 3) +
+  theme_light() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+  xlab(paste0("PC1 (", signif(pve$pve[1], 3), "%)")) +
+  ylab(paste0("PC2 (", signif(pve$pve[2], 3), "%)"))
+```
+```{r}
+
+```

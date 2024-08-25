@@ -1,0 +1,47 @@
+PLINK v1.90b6.21 64-bit (19 Oct 2020)
+Options in effect:
+  --allow-extra-chr
+  --double-id
+  --indep-pairwise 50 10 0.05
+  --out plink/pfalciparum_linkage_pruning
+  --set-missing-var-ids @:#
+  --vcf ../maf/filtered_maf.vcf.gz
+
+Hostname: Josiahs-MacBook-Pro.local
+Working directory: /Users/konig/Code/bioinfo/Pfal_Nig_genomes/analysis/population_structure
+Start time: Wed Aug 21 21:35:53 2024
+
+Random number seed: 1724272553
+16384 MB RAM detected; reserving 8192 MB for main workspace.
+--vcf: plink/pfalciparum_linkage_pruning-temporary.bed +
+plink/pfalciparum_linkage_pruning-temporary.bim +
+plink/pfalciparum_linkage_pruning-temporary.fam written.
+2901 variants loaded from .bim file.
+2901 missing IDs set.
+109 people (0 males, 0 females, 109 ambiguous) loaded from .fam.
+Ambiguous sex IDs written to plink/pfalciparum_linkage_pruning.nosex .
+Using 1 thread (no multithreaded calculations invoked).
+Before main variant filters, 109 founders and 0 nonfounders present.
+Calculating allele frequencies... done.
+Total genotyping rate is 0.952035.
+2901 variants and 109 people pass filters and QC.
+Note: No phenotypes present.
+Pruned 71 variants from chromosome 27, leaving 6.
+Pruned 86 variants from chromosome 28, leaving 8.
+Pruned 98 variants from chromosome 29, leaving 10.
+Pruned 274 variants from chromosome 30, leaving 17.
+Pruned 174 variants from chromosome 31, leaving 17.
+Pruned 172 variants from chromosome 32, leaving 15.
+Pruned 286 variants from chromosome 33, leaving 18.
+Pruned 210 variants from chromosome 34, leaving 15.
+Pruned 168 variants from chromosome 35, leaving 13.
+Pruned 170 variants from chromosome 36, leaving 19.
+Pruned 177 variants from chromosome 37, leaving 19.
+Pruned 174 variants from chromosome 38, leaving 14.
+Pruned 298 variants from chromosome 39, leaving 18.
+Pruned 333 variants from chromosome 40, leaving 21.
+Pruning complete.  2691 of 2901 variants removed.
+Marker lists written to plink/pfalciparum_linkage_pruning.prune.in and
+plink/pfalciparum_linkage_pruning.prune.out .
+
+End time: Wed Aug 21 21:35:53 2024
